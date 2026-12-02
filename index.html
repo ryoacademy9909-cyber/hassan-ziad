@@ -212,7 +212,7 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:26px 22px;padding:clamp(24px
 form .btn{grid-column:1/-1;justify-content:center}
 
 footer{padding:60px clamp(18px,5vw,80px) 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;color:var(--dim);font-size:13px}
-footer .sig{font:900 clamp(38px,9.2vw,165px)/.9 var(--lat);width:100%;white-space:nowrap;overflow:hidden;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(243,237,230,.08);letter-spacing:-.02em;direction:ltr;user-select:none;margin-bottom:30px}
+footer .sig{font:900 clamp(32px,7.6vw,140px)/.9 var(--lat);width:100%;white-space:nowrap;overflow:hidden;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(243,237,230,.08);letter-spacing:-.02em;direction:ltr;user-select:none;margin-bottom:30px}
 .to-top{display:inline-flex;gap:8px;align-items:center;color:var(--mut)}
 .to-top:hover{color:var(--gold2)}
 
@@ -579,7 +579,7 @@ function heroIntro(){
 }
 function runIntro(){
   const L=$('loader');
-  if(html.classList.contains('no-loader')||!L){heroIntro();return}
+  if(html.classList.contains('no-loader')||!L){L&&L.remove();heroIntro();return}
   const n={v:0};
   const tl=gsap.timeline();
   tl.from('#loader .n1',{yPercent:100,opacity:0,duration:1.1,ease:'expo.out'})
