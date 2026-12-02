@@ -105,7 +105,7 @@ body.menu-open .menu-btn span:last-child{top:22px;transform:rotate(-45deg)}
 .w{display:inline-block;white-space:pre}
 .btns{display:flex;gap:14px;margin-top:38px;flex-wrap:wrap}
 .btn{position:relative;display:inline-flex;align-items:center;gap:12px;padding:16px 30px;border-radius:60px;font:500 15px var(--ar);overflow:hidden;isolation:isolate;border:1px solid var(--line2);transition:color .45s var(--ease),border-color .45s}
-.btn:before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--txt);transform:translateY(102%);transition:transform .55s var(--ease)}
+.btn:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--txt);transform:translateY(110%);transition:transform .55s var(--ease)}
 .btn:hover{color:#0a0908;border-color:var(--txt)}.btn:hover:before{transform:translateY(0)}
 .btn.p{background:linear-gradient(135deg,var(--red2),#7d0a10);border-color:transparent;color:#fff;box-shadow:0 18px 50px -12px rgba(200,20,30,.65),inset 0 1px 0 rgba(255,255,255,.25)}
 .btn.p:before{background:var(--gold2)}
@@ -401,8 +401,8 @@ function thumbOf(r){if(r.thumb)return r.thumb;const m=(r.url||'').match(/(?:yout
 /* -------- text splitting (Arabic by words so letters stay connected) -------- */
 function splitWords(el){
   if(!el||el.dataset.done)return[];el.dataset.done=1;el.classList.add('split');
-  const txt=el.textContent.trim();el.textContent='';
-  return txt.split(/(\s+)/).map(w=>{const s=document.createElement('span');s.className='w';s.textContent=w;el.appendChild(s);return s});
+  const txt=el.textContent;el.textContent='';
+  return txt.split(/(\s+)/).filter(Boolean).map(w=>{const s=document.createElement('span');s.className='w';s.textContent=w;el.appendChild(s);return s});
 }
 
 /* -------- render -------- */
