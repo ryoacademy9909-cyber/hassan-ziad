@@ -68,9 +68,9 @@ html.no-loader #loader{display:none}
 @media (pointer:fine){html.has-cursor .cursor{display:grid}html.has-cursor .cursor-dot{display:block}html.has-cursor,html.has-cursor *{cursor:none!important}}
 
 /* ---------- nav ---------- */
-header.nav{position:fixed;top:0;inset-inline:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,56px);transition:transform .6s var(--ease),background .4s,padding .4s}
+header.nav{position:fixed;top:0;inset-inline:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,56px);transition:translate .6s var(--ease),background .4s,padding .4s}
 header.nav.scrolled{background:linear-gradient(rgba(10,9,8,.85),rgba(10,9,8,0));padding-top:14px}
-header.nav.hide{transform:translateY(-110%)}
+header.nav.hide{translate:0 -110%}
 .logo{display:flex;align-items:center;gap:12px}
 .logo .mark{width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font:800 14px var(--lat);letter-spacing:.05em;color:var(--gold2);position:relative;overflow:hidden}
 .logo .mark:after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,transparent,rgba(216,178,122,.35),transparent 40%);animation:spin 6s linear infinite}
@@ -573,7 +573,7 @@ function heroIntro(){
     .from(['#title','#tagline'],{y:30,opacity:0,duration:1.1,stagger:.1},.55)
     .from('.hero .btn',{y:30,opacity:0,duration:1,stagger:.1},.75)
     .from(['.ring','.meta-card','.halo'],{scale:.6,opacity:0,duration:1.4,stagger:.1},.7)
-    .from('header.nav',{y:-40,opacity:0,duration:1.2},.6)
+    .from('header.nav',{y:-40,opacity:0,duration:1.2,clearProps:'transform,opacity'},.6)
     .from('.scroll-hint',{opacity:0,duration:1},1.2);
   return tl;
 }
