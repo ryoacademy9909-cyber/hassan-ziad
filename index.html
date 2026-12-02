@@ -579,9 +579,11 @@ function heroIntro(){
 }
 function runIntro(){
   const L=$('loader');
-  if(html.classList.contains('no-loader')||!L){L&&L.remove();heroIntro();return}
+  const done=t=>{const fin=()=>{if(t.progress()<1){t.progress(1,true);const l=$('loader');l&&l.remove();try{sessionStorage.setItem('hz_intro',1)}catch(e){}}};
+    setTimeout(fin,7000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fin,400)})};
+  if(html.classList.contains('no-loader')||!L){L&&L.remove();done(heroIntro());return}
   const n={v:0};
-  const tl=gsap.timeline();
+  const tl=gsap.timeline();done(tl);
   tl.from('#loader .n1',{yPercent:100,opacity:0,duration:1.1,ease:'expo.out'})
     .from('#loader .n2,#loader .row',{opacity:0,y:14,duration:.8,stagger:.08},'<.2')
     .to(n,{v:100,duration:1.8,ease:'power2.inOut',onUpdate:()=>{$('count').textContent=Math.round(n.v);$('bar').style.width=n.v+'%'}},.2)
