@@ -115,7 +115,7 @@ function drawReels(){
       <div><label>العنوان</label><input value="${esc(r.title)}" oninput="D.reels[${i}].title=this.value"></div>
       <div><label>التصنيف</label><input value="${esc(r.category)}" oninput="D.reels[${i}].category=this.value"></div>
       <div><label>المدة</label><input value="${esc(r.duration)}" oninput="D.reels[${i}].duration=this.value"></div>
-      <div style="grid-column:1/-1;box-shadow:inset 3px 3px 6px #141518,inset -3px -3px 6px #282a2f;border-radius:12px;padding:12px"><label style="color:#fff">🎬 رفع ملف فيديو من جهازك (MP4 — أي حجم)</label><input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="videoUp(${i},this)"><small class="h" id="vs${i}">${r.url&&!/^https?:/.test(r.url)?'مرفوع: '+esc(r.url):''}</small></div>
+      <div style="grid-column:1/-1;box-shadow:inset 3px 3px 6px #141518,inset -3px -3px 6px #282a2f;border-radius:12px;padding:12px"><label style="color:#fff">🎬 رفع ملف فيديو من جهازك (MP4 — حتى 50MB)</label><input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="videoUp(${i},this)"><small class="h" id="vs${i}">${r.url&&!/^https?:/.test(r.url)?'مرفوع: '+esc(r.url):''}</small></div>
       <div style="grid-column:1/-1"><label>أو رابط فيديو (يوتيوب / إنستغرام ريل / تيك توك)</label><input id="vu${i}" value="${esc(r.url)}" oninput="D.reels[${i}].url=this.value"></div>
       <div><label>صورة الغلاف (رفع)</label><input type="file" accept="image/*" onchange="thumbUp(${i},this)"></div>
       <div><label>أو رابط صورة الغلاف</label><input value="${esc(r.thumb)}" oninput="D.reels[${i}].thumb=this.value"></div>
@@ -124,36 +124,13 @@ function drawReels(){
   </div>`).join('');
 }
 async function thumbUp(i,el){const f=el.files[0];if(!f)return;const p='assets/'+Date.now()+'-'+f.name.replace(/[^\w.]/g,'');files[p]=await b64(f);D.reels[i].thumb=p;}
-const vids=new Map();
 async function videoUp(i,el){
   const f=el.files[0];if(!f)return;
+  if(f.size>50*1024*1024){alert('حجم الفيديو أكبر من 50MB — اضغطه أولاً (مثلاً 1080p بجودة متوسطة) أو ارفعه على يوتيوب وضع رابطه');el.value='';return}
+  $('vs'+i).textContent='جارِ تجهيز الفيديو...';
   const p='videos/'+Date.now()+'-'+f.name.replace(/[^\w.]/g,'');
-  vids.set(D.reels[i],{file:f,path:p});D.reels[i].url=p;$('vu'+i).value=p;
+  files[p]=await b64(f);D.reels[i].url=p;$('vu'+i).value=p;
   $('vs'+i).textContent='✔ جاهز ('+(f.size/1048576).toFixed(1)+'MB) — سيُرفع عند الضغط على «حفظ ونشر»';
-}
-async function gh(url,opt,token){const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json',...(opt&&opt.headers||{})}});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||r.status);return r.status==204?null:r.json()}
-async function upBlob(file,path,repo,token,branch,cb){
-  const A='https://api.github.com/repos/'+repo;
-  const b64=await b64(file);
-  cb('جارِ رفع '+file.name+' ...');
-  const blob=await gh(A+'/git/blobs',{method:'POST',body:JSON.stringify({content:b64,encoding:'base64'})},token);
-  const ref=await gh(A+'/git/ref/heads/'+branch,{},token);
-  const c=await gh(A+'/git/commits/'+ref.object.sha,{},token);
-  const tree=await gh(A+'/git/trees',{method:'POST',body:JSON.stringify({base_tree:c.tree.sha,tree:[{path,mode:'100644',type:'blob',sha:blob.sha}]})},token);
-  const nc=await gh(A+'/git/commits',{method:'POST',body:JSON.stringify({message:'رفع فيديو: '+path,tree:tree.sha,parents:[ref.object.sha]})},token);
-  await gh(A+'/git/refs/heads/'+branch,{method:'PATCH',body:JSON.stringify({sha:nc.sha})},token);
-  return path;
-}
-async function upRelease(file,repo,token,cb){
-  const A='https://api.github.com/repos/'+repo;
-  let rel;try{rel=await gh(A+'/releases/tags/videos',{},token)}catch(e){rel=await gh(A+'/releases',{method:'POST',body:JSON.stringify({tag_name:'videos',name:'Videos',body:'فيديوهات الموقع'})},token)}
-  const name=Date.now()+'-'+file.name.replace(/[^\w.]/g,'');
-  return await new Promise((res,rej)=>{const x=new XMLHttpRequest();
-    x.open('POST','https://uploads.github.com/repos/'+repo+'/releases/'+rel.id+'/assets?name='+encodeURIComponent(name));
-    x.setRequestHeader('Authorization','Bearer '+token);x.setRequestHeader('Content-Type',file.type||'video/mp4');
-    x.upload.onprogress=e=>cb('جارِ رفع '+file.name+' — '+Math.round(e.loaded/e.total*100)+'%');
-    x.onload=()=>x.status<300?res(JSON.parse(x.responseText).browser_download_url):rej(new Error('رفع الفيديو فشل: '+x.status));
-    x.onerror=()=>rej(new Error('رفع الفيديو فشل (اتصال)'));x.send(file)});
 }
 function addReel(){D.reels.push({title:'عمل جديد',category:'',duration:'',thumb:'',url:''});drawReels()}
 function mv(i,d){const j=i+d;if(j<0||j>=D.reels.length)return;[D.reels[i],D.reels[j]]=[D.reels[j],D.reels[i]];drawReels()}
@@ -170,10 +147,6 @@ async function save(){
   ls.set('gh_repo',repo);ls.set('gh_token',token);ls.set('gh_branch',branch);
   $('msg').style.color='#ccc';$('msg').textContent='جارِ النشر...';
   try{
-    const cb=t=>{$('msg').style.color='#ccc';$('msg').textContent=t};
-    for(const r of D.reels){const v=vids.get(r);if(!v)continue;
-      r.url = v.file.size<90*1048576 ? await upBlob(v.file,v.path,repo,token,branch,cb) : await upRelease(v.file,repo,token,cb);
-      vids.delete(r)}
     const ps=Object.keys(files);let n=0;
     for(const p of ps){$('msg').textContent=`جارِ رفع الملفات (${++n}/${ps.length}): ${p.split('/').pop()}`;await put(p,files[p],repo,token,branch);delete files[p]}
     $('msg').textContent='جارِ حفظ البيانات...';
