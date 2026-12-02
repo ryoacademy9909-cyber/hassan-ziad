@@ -15,9 +15,33 @@
     "facebook": "https://facebook.com/"
   },
   "reels": [
-    {"title": "إعلان تجاري", "category": "Commercial", "duration": "0:45", "thumb": "", "url": ""},
-    {"title": "تصوير سيارات", "category": "Cars", "duration": "0:30", "thumb": "", "url": ""},
-    {"title": "تغطية فعالية", "category": "Events", "duration": "1:00", "thumb": "", "url": ""},
-    {"title": "سفر وطبيعة", "category": "Travel", "duration": "0:45", "thumb": "", "url": ""}
+    {
+      "title": "إعلان تجاري",
+      "category": "Commercial",
+      "duration": "0:45",
+      "thumb": "",
+      "url": ""
+    },
+    {
+      "title": "تصوير سيارات",
+      "category": "Cars",
+      "duration": "0:30",
+      "thumb": "",
+      "url": ""
+    },
+    {
+      "title": "تغطية فعالية",
+      "category": "Events",
+      "duration": "1:00",
+      "thumb": "",
+      "url": ""
+    },
+    {
+      "title": "سفر وطبيعة",
+      "category": "Travel",
+      "duration": "0:45",
+      "thumb": "",
+      "url": ""
+    }
   ]
 }
