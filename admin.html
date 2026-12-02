@@ -115,6 +115,194 @@ function drawReels(){
       <div><label>العنوان</label><input value="${esc(r.title)}" oninput="D.reels[${i}].title=this.value"></div>
       <div><label>التصنيف</label><input value="${esc(r.category)}" oninput="D.reels[${i}].category=this.value"></div>
       <div><label>المدة</label><input value="${esc(r.duration)}" oninput="D.reels[${i}].duration=this.value"></div>
+      <div style="grid-column:1/-1;box-shadow:inset 3px 3px 6px #141518,inset -3px -3px 6px #282a2f;border-radius:12px;padding:12px"><label style="color:#fff">🎬 رفع ملف فيديو من جهازك (MP4 — أي حجم)</label><input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="videoUp(${i},this)"><small class="h" id="vs${i}">${r.url&&!/^https?:/.test(r.url)?'مرفوع: '+esc(r.url):''}</small></div>
+      <div style="grid-column:1/-1"><label>أو رابط فيديو (يوتيوب / إنستغرام ريل / تيك توك)</label><input id="vu${i}" value="${esc(r.url)}" oninput="D.reels[${i}].url=this.value"></div>
+      <div><label>صورة الغلاف (رفع)</label><input type="file" accept="image/*" onchange="thumbUp(${i},this)"></div>
+      <div><label>أو رابط صورة الغلاف</label><input value="${esc(r.thumb)}" oninput="D.reels[${i}].thumb=this.value"></div>
+    </div>
+    <div class="ctl"><button onclick="mv(${i},-1)">▲</button><button onclick="mv(${i},1)">▼</button><button class="del" onclick="if(confirm('حذف هذا العمل؟')){D.reels.splice(${i},1);drawReels()}">حذف</button></div>
+  </div>`).join('');
+}
+async function thumbUp(i,el){const f=el.files[0];if(!f)return;const p='assets/'+Date.now()+'-'+f.name.replace(/[^\w.]/g,'');files[p]=await b64(f);D.reels[i].thumb=p;}
+const vids=new Map();
+async function videoUp(i,el){
+  const f=el.files[0];if(!f)return;
+  const p='videos/'+Date.now()+'-'+f.name.replace(/[^\w.]/g,'');
+  vids.set(D.reels[i],{file:f,path:p});D.reels[i].url=p;$('vu'+i).value=p;
+  $('vs'+i).textContent='✔ جاهز ('+(f.size/1048576).toFixed(1)+'MB) — سيُرفع عند الضغط على «حفظ ونشر»';
+}
+async function gh(url,opt,token){const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json',...(opt&&opt.headers||{})}});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||r.status);return r.status==204?null:r.json()}
+async function upBlob(file,path,repo,token,branch,cb){
+  const A='https://api.github.com/repos/'+repo;
+  const b64=await b64(file);
+  cb('جارِ رفع '+file.name+' ...');
+  const blob=await gh(A+'/git/blobs',{method:'POST',body:JSON.stringify({content:b64,encoding:'base64'})},token);
+  const ref=await gh(A+'/git/ref/heads/'+branch,{},token);
+  const c=await gh(A+'/git/commits/'+ref.object.sha,{},token);
+  const tree=await gh(A+'/git/trees',{method:'POST',body:JSON.stringify({base_tree:c.tree.sha,tree:[{path,mode:'100644',type:'blob',sha:blob.sha}]})},token);
+  const nc=await gh(A+'/git/commits',{method:'POST',body:JSON.stringify({message:'رفع فيديو: '+path,tree:tree.sha,parents:[ref.object.sha]})},token);
+  await gh(A+'/git/refs/heads/'+branch,{method:'PATCH',body:JSON.stringify({sha:nc.sha})},token);
+  return path;
+}
+async function upRelease(file,repo,token,cb){
+  const A='https://api.github.com/repos/'+repo;
+  let rel;try{rel=await gh(A+'/releases/tags/videos',{},token)}catch(e){rel=await gh(A+'/releases',{method:'POST',body:JSON.stringify({tag_name:'videos',name:'Videos',body:'فيديوهات الموقع'})},token)}
+  const name=Date.now()+'-'+file.name.replace(/[^\w.]/g,'');
+  return await new Promise((res,rej)=>{const x=new XMLHttpRequest();
+    x.open('POST','https://uploads.github.com/repos/'+repo+'/releases/'+rel.id+'/assets?name='+encodeURIComponent(name));
+    x.setRequestHeader('Authorization','Bearer '+token);x.setRequestHeader('Content-Type',file.type||'video/mp4');
+    x.upload.onprogress=e=>cb('جارِ رفع '+file.name+' — '+Math.round(e.loaded/e.total*100)+'%');
+    x.onload=()=>x.status<300?res(JSON.parse(x.responseText).browser_download_url):rej(new Error('رفع الفيديو فشل: '+x.status));
+    x.onerror=()=>rej(new Error('رفع الفيديو فشل (اتصال)'));x.send(file)});
+}
+function addReel(){D.reels.push({title:'عمل جديد',category:'',duration:'',thumb:'',url:''});drawReels()}
+function mv(i,d){const j=i+d;if(j<0||j>=D.reels.length)return;[D.reels[i],D.reels[j]]=[D.reels[j],D.reels[i]];drawReels()}
+function utf8b64(s){return btoa(unescape(encodeURIComponent(s)))}
+async function put(path,content,repo,token,branch){
+  const api=`https://api.github.com/repos/${repo}/contents/${path}`,h={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+  let sha;const g=await fetch(api+'?ref='+branch,{headers:h});if(g.ok)sha=(await g.json()).sha;
+  const r=await fetch(api,{method:'PUT',headers:h,body:JSON.stringify({message:'تحديث من لوحة التحكم: '+path,content,branch,sha})});
+  if(!r.ok)throw new Error((await r.json()).message||r.status);
+}
+async function save(){
+  const repo=$('repo').value.trim(),token=$('token').value.trim(),branch=$('branch').value.trim()||'main';
+  if(!repo||!token){alert('أدخل اسم المستودع والـ Token أولاً');return}
+  ls.set('gh_repo',repo);ls.set('gh_token',token);ls.set('gh_branch',branch);
+  $('msg').style.color='#ccc';$('msg').textContent='جارِ النشر...';
+  try{
+    const cb=t=>{$('msg').style.color='#ccc';$('msg').textContent=t};
+    for(const r of D.reels){const v=vids.get(r);if(!v)continue;
+      r.url = v.file.size<90*1048576 ? await upBlob(v.file,v.path,repo,token,branch,cb) : await upRelease(v.file,repo,token,cb);
+      vids.delete(r)}
+    const ps=Object.keys(files);let n=0;
+    for(const p of ps){$('msg').textContent=`جارِ رفع الملفات (${++n}/${ps.length}): ${p.split('/').pop()}`;await put(p,files[p],repo,token,branch);delete files[p]}
+    $('msg').textContent='جارِ حفظ البيانات...';
+    await put('data.json',utf8b64(JSON.stringify(D,null,2)),repo,token,branch);
+    $('msg').style.color='#8f8';$('msg').textContent='✔ تم النشر — سيظهر التحديث خلال دقيقة';
+  }catch(e){$('msg').style.color='#f66';$('msg').textContent='خطأ: '+e.message}
+}
+function exportJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='data.json';a.click()}
+if(sessionStorage.getItem('ok'))start();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة التحكم | Hassan Ziad</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#ff3640;--bg:#1e1f23;--out:8px 8px 16px #141518,-8px -8px 16px #282a2f;--outs:4px 4px 8px #141518,-4px -4px 8px #282a2f;--in:inset 5px 5px 10px #141518,inset -5px -5px 10px #282a2f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:#eee;font-family:Cairo,sans-serif;padding:30px 5vw}
+h1{margin-bottom:6px}h2{margin:34px 0 16px;color:var(--red);font-size:20px}
+.card{background:var(--bg);border-radius:24px;padding:24px;margin-bottom:22px;box-shadow:var(--out)}
+label{display:block;font-size:13px;color:#999;margin:12px 0 6px}
+input,textarea,select{width:100%;background:var(--bg);border:none;color:#fff;padding:12px 14px;border-radius:14px;font-family:inherit;font-size:14px;box-shadow:var(--in);outline:none}
+input[type=file]{padding:10px}
+textarea{min-height:90px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.btn{background:var(--bg);color:var(--red);border:0;padding:13px 28px;border-radius:30px;font-family:inherit;font-weight:700;cursor:pointer;font-size:15px;box-shadow:var(--out);text-decoration:none;display:inline-block}
+.btn:active{box-shadow:var(--in)}
+.btn.g{color:#ccc}
+.reel{display:grid;grid-template-columns:90px 1fr auto;gap:16px;align-items:start}
+.reel img{width:90px;aspect-ratio:9/16;object-fit:cover;border-radius:14px;box-shadow:var(--outs)}
+.ctl{display:flex;flex-direction:column;gap:10px}.ctl button{background:var(--bg);border:none;color:#ccc;border-radius:12px;padding:8px 12px;cursor:pointer;box-shadow:var(--outs)}
+.ctl button:active{box-shadow:var(--in)}.ctl .del{color:var(--red)}
+#login{max-width:380px;margin:15vh auto;text-align:center}
+#login input{text-align:center;margin:24px 0;font-size:18px;letter-spacing:3px}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:18px 0;display:flex;gap:16px;flex-wrap:wrap;margin-top:24px}
+#msg{align-self:center;color:#8f8}
+small.h{color:#777;display:block;margin-top:6px}
+#app{display:none}
+</style>
+</head>
+<body>
+<div id="login" class="card">
+  <h1>🔒 لوحة التحكم</h1>
+  <input type="password" id="pw" placeholder="أدخل الرمز" onkeydown="if(event.key=='Enter')login()">
+  <button class="btn" onclick="login()">دخول</button>
+  <p id="err" style="color:#f55;margin-top:12px"></p>
+</div>
+
+<div id="app">
+  <h1>لوحة تحكم الموقع</h1><p style="color:#888">عدّل المحتوى ثم اضغط «حفظ ونشر» — يتحدث الموقع خلال دقيقة تقريباً.</p>
+
+  <h2>ربط GitHub (مرة واحدة)</h2>
+  <div class="card row">
+    <div><label>اسم المستخدم/المستودع</label><input id="repo" placeholder="username/hassan-ziad"></div>
+    <div><label>الفرع</label><input id="branch" value="main"></div>
+    <div><label>GitHub Token</label><input id="token" type="password" placeholder="github_pat_..."><small class="h">يُحفظ في هذا المتصفح فقط</small></div>
+  </div>
+
+  <h2>المعلومات الأساسية</h2>
+  <div class="card">
+    <div class="row">
+      <div><label>الاسم بالإنجليزي</label><input data-k="nameEn"></div>
+      <div><label>الاسم بالعربي</label><input data-k="nameAr"></div>
+      <div><label>المسمى</label><input data-k="title"></div>
+    </div>
+    <label>الشعار التعريفي</label><input data-k="tagline">
+    <label>نبذة عنّي</label><textarea data-k="about"></textarea>
+    <label>أبرز الخدمات / المعدات</label><input data-k="highlights">
+    <div class="row">
+      <div><label>رقم الهاتف</label><input data-k="phone"></div>
+      <div><label>واتساب (بالصيغة الدولية بدون +)</label><input data-k="whatsapp"></div>
+      <div><label>الصورة الشخصية</label><input type="file" accept="image/*" id="photoF"><small class="h" id="photoP"></small></div>
+    </div>
+  </div>
+
+  <h2>روابط التواصل</h2>
+  <div class="card row">
+    <div><label>Instagram</label><input data-s="instagram"></div>
+    <div><label>TikTok</label><input data-s="tiktok"></div>
+    <div><label>YouTube</label><input data-s="youtube"></div>
+    <div><label>Facebook</label><input data-s="facebook"></div>
+  </div>
+
+  <h2>الأعمال (الريلز)</h2>
+  <div id="reels"></div>
+  <button class="btn g" onclick="addReel()">+ إضافة عمل</button>
+
+  <div class="bar">
+    <button class="btn" onclick="save()">💾 حفظ ونشر</button>
+    <button class="btn g" onclick="exportJ()">تنزيل data.json</button>
+    <a class="btn g" href="index.html" target="_blank">عرض الموقع</a>
+    <span id="msg"></span>
+  </div>
+</div>
+
+<script>
+const HASH='216e965c60bdd9dd33e0d5725cdf18fb73062088657ef21ef720867f580cee9a';
+let D,files={};
+const $=id=>document.getElementById(id);
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function login(){
+  if(await sha($('pw').value)!==HASH){$('err').textContent='الرمز غير صحيح';return}
+  sessionStorage.setItem('ok','1');start();
+}
+async function start(){
+  $('login').style.display='none';$('app').style.display='block';
+  $('repo').value=ls.get('gh_repo');$('token').value=ls.get('gh_token');$('branch').value=ls.get('gh_branch')||'main';
+  D=await (await fetch('data.json?'+Date.now())).json();
+  document.querySelectorAll('[data-k]').forEach(e=>{e.value=D[e.dataset.k]||'';e.oninput=()=>D[e.dataset.k]=e.value});
+  document.querySelectorAll('[data-s]').forEach(e=>{e.value=D.social[e.dataset.s]||'';e.oninput=()=>D.social[e.dataset.s]=e.value});
+  $('photoP').textContent=D.photo;
+  $('photoF').onchange=async e=>{const f=e.target.files[0];if(!f)return;const p='assets/'+Date.now()+'-'+f.name.replace(/[^\w.]/g,'');files[p]=await b64(f);D.photo=p;$('photoP').textContent=p+' (سيُرفع عند الحفظ)'};
+  drawReels();
+}
+function b64(f){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f)})}
+function esc(s){return String(s??'').replace(/"/g,'&quot;')}
+function drawReels(){
+  $('reels').innerHTML=D.reels.map((r,i)=>`<div class="reel card">
+    <img src="${esc(r.thumb||D.photo)}">
+    <div class="row">
+      <div><label>العنوان</label><input value="${esc(r.title)}" oninput="D.reels[${i}].title=this.value"></div>
+      <div><label>التصنيف</label><input value="${esc(r.category)}" oninput="D.reels[${i}].category=this.value"></div>
+      <div><label>المدة</label><input value="${esc(r.duration)}" oninput="D.reels[${i}].duration=this.value"></div>
       <div style="grid-column:1/-1;box-shadow:inset 3px 3px 6px #141518,inset -3px -3px 6px #282a2f;border-radius:12px;padding:12px"><label style="color:#fff">🎬 رفع ملف فيديو من جهازك (MP4 — حتى 50MB)</label><input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="videoUp(${i},this)"><small class="h" id="vs${i}">${r.url&&!/^https?:/.test(r.url)?'مرفوع: '+esc(r.url):''}</small></div>
       <div style="grid-column:1/-1"><label>أو رابط فيديو (يوتيوب / إنستغرام ريل / تيك توك)</label><input id="vu${i}" value="${esc(r.url)}" oninput="D.reels[${i}].url=this.value"></div>
       <div><label>صورة الغلاف (رفع)</label><input type="file" accept="image/*" onchange="thumbUp(${i},this)"></div>
