@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hassan Ziad | حسن زياد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e0131d;--red2:#ff3640;--bg:#1e1f23;--txt:#ececef;--mut:#9a9ba3;
+--out:9px 9px 18px #141518,-9px -9px 18px #282a2f;--outs:5px 5px 10px #141518,-5px -5px 10px #282a2f;
+--in:inset 6px 6px 12px #141518,inset -6px -6px 12px #282a2f}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Cairo','Inter',sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:6px;padding:8px;border-radius:40px;background:var(--bg);box-shadow:var(--out)}
+nav a{padding:9px 18px;border-radius:30px;font-size:14px;color:#bbb;transition:.3s}
+nav a:hover{color:#fff}
+nav a.on{box-shadow:var(--in);color:var(--red2);font-weight:700}
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:110px 7vw 60px}
+.hero-img{order:2;aspect-ratio:4/5;max-height:78vh;justify-self:center;width:100%;max-width:480px;border-radius:40px;background-size:cover;background-position:center;border:14px solid var(--bg);box-shadow:var(--out),0 0 60px rgba(224,19,29,.18)}
+.hero-txt{position:relative}
+.hero h1{font-family:'Inter';font-size:clamp(42px,6vw,82px);font-weight:800;line-height:1;direction:ltr;text-align:right;text-shadow:4px 4px 8px #121316,-3px -3px 6px #2c2e33}
+.hero h2{font-size:clamp(38px,5vw,70px);font-weight:800;margin-top:6px;color:var(--red2);text-shadow:4px 4px 8px #121316,-3px -3px 6px #2c2e33}
+.hero .t{letter-spacing:4px;color:#ccc;margin:18px 0 10px;font-family:'Inter'}
+.hero p{color:var(--mut);max-width:440px;line-height:1.8}
+.btns{display:flex;gap:18px;margin-top:30px;flex-wrap:wrap}
+.btn{padding:14px 32px;border-radius:40px;font-weight:700;border:none;transition:.25s;cursor:pointer;font-family:inherit;font-size:15px;background:var(--bg);color:#ddd;box-shadow:var(--out)}
+.btn:hover{color:var(--red2)}
+.btn:active{box-shadow:var(--in)}
+.btn.p{color:var(--red2)}
+.btn.p:hover{box-shadow:var(--out),0 0 22px rgba(224,19,29,.35)}
+section{padding:90px 7vw}
+.sec-t{font-size:34px;font-weight:800;margin-bottom:34px}
+.sec-t span{color:var(--red2)}
+.filters{display:inline-flex;gap:8px;flex-wrap:wrap;margin-bottom:34px;padding:8px;border-radius:40px;box-shadow:var(--in)}
+.filters button{background:var(--bg);border:none;color:#aaa;padding:9px 20px;border-radius:30px;cursor:pointer;font-family:inherit;transition:.25s}
+.filters button.on{box-shadow:var(--outs);color:var(--red2);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px}
+.reel{aspect-ratio:9/16;border-radius:26px;overflow:hidden;position:relative;cursor:pointer;background:#25262b center/cover;border:10px solid var(--bg);box-shadow:var(--out);transition:.35s}
+.reel:hover{transform:translateY(-6px);box-shadow:var(--out),0 0 30px rgba(224,19,29,.35)}
+.reel:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.85))}
+.pvv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s}
+.play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:var(--bg);box-shadow:var(--outs);display:grid;place-items:center;z-index:2;opacity:.92}
+.play:before{content:"";border-left:17px solid var(--red2);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
+.reel .info{position:absolute;bottom:12px;right:12px;left:12px;z-index:2;display:flex;justify-content:space-between;align-items:end}
+.reel b{display:block;font-size:15px}.reel small{color:#ccc;font-family:'Inter'}
+.about{display:grid;grid-template-columns:330px 1fr;gap:56px;align-items:center;padding:40px;border-radius:40px;box-shadow:var(--out)}
+.about img{width:100%;border-radius:30px;border:12px solid var(--bg);box-shadow:var(--in)}
+.about h3{font-family:'Inter';font-size:40px;direction:ltr;text-align:right}
+.about .r{color:var(--red2);margin-bottom:18px;letter-spacing:2px}
+.about p{line-height:1.9;color:#ccc;margin-bottom:14px}
+.soc{display:flex;gap:16px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.soc a{width:48px;height:48px;border-radius:50%;background:var(--bg);box-shadow:var(--outs);display:grid;place-items:center;transition:.25s}
+.soc a:hover svg{fill:var(--red2)}
+.soc a:active{box-shadow:var(--in)}
+.soc svg{width:20px;height:20px;fill:#ccc;transition:.25s}
+.phone{font-family:'Inter';font-size:18px;direction:ltr;display:inline-flex;gap:8px;align-items:center;padding:10px 20px;border-radius:30px;box-shadow:var(--in)}
+form{border-radius:36px;padding:34px;display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;box-shadow:var(--out)}
+input,textarea{background:var(--bg);border:none;border-radius:18px;padding:15px 18px;color:#fff;font-family:inherit;font-size:15px;box-shadow:var(--in);outline:none}
+input:focus,textarea:focus{box-shadow:var(--in),0 0 0 2px rgba(224,19,29,.4)}
+textarea{grid-column:1/-1;min-height:130px;resize:vertical}
+form .btn{grid-column:1/-1}
+footer{text-align:center;padding:40px;color:var(--mut)}
+footer .soc{justify-content:center;margin-bottom:16px}
+.modal{position:fixed;inset:0;background:rgba(15,15,18,.95);display:none;place-items:center;z-index:100}
+.modal.on{display:grid}
+.modal .box{width:min(420px,92vw);aspect-ratio:9/16;max-height:88vh;padding:10px;border-radius:26px;background:var(--bg);box-shadow:var(--out)}
+.modal iframe,.modal video{width:100%;height:100%;border:0;border-radius:18px;background:#000}
+.modal .x{position:absolute;top:20px;left:24px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:20px;cursor:pointer;box-shadow:var(--outs);background:var(--bg)}
+@media(max-width:850px){.hero{grid-template-columns:1fr;text-align:center}.hero-img{order:0;max-width:300px}.hero h1{text-align:center}.btns{justify-content:center}.hero p{margin:auto}.about{grid-template-columns:1fr;padding:24px}.about h3{text-align:center}form{grid-template-columns:1fr;padding:22px}nav a{padding:7px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#home" class="on">الرئيسية</a><a href="#work">أعمالي</a><a href="#about">عنّي</a><a href="#contact">تواصل</a>
+</nav>
+
+<header class="hero" id="home">
+  <div class="hero-img" id="heroImg"></div>
+  <div class="hero-txt">
+    <h1 id="nameEn"></h1><h2 id="nameAr"></h2>
+    <div class="t" id="title"></div>
+    <p id="tagline"></p>
+    <div class="btns"><a href="#work" class="btn p">شاهد أعمالي</a><a href="#contact" class="btn">تواصل معي</a></div>
+  </div>
+</header>
+
+<section id="work">
+  <div class="sec-t">أبرز <span>الأعمال</span></div>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="about">
+  <div class="about">
+    <img id="aboutImg" alt="Hassan Ziad">
+    <div>
+      <h3 id="nameEn2"></h3>
+      <div class="r" id="title2"></div>
+      <p id="aboutTxt"></p>
+      <p id="high" style="color:var(--mut)"></p>
+      <a class="phone" id="phone"></a>
+      <div class="soc" id="soc1"></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="sec-t">تواصل <span>معي</span></div>
+  <form id="cform">
+    <input id="cn" placeholder="الاسم" required>
+    <input id="ce" placeholder="البريد أو الهاتف">
+    <textarea id="cm" placeholder="رسالتك" required></textarea>
+    <button class="btn p">إرسال عبر واتساب</button>
+  </form>
+</section>
+
+<footer><div class="soc" id="soc2"></div>© <span id="yr"></span> Hassan Ziad — جميع الحقوق محفوظة</footer>
+
+<div class="modal" id="modal"><span class="x" onclick="closeM()">✕</span><div class="box" id="mbox"></div></div>
+
+<script>
+const ICONS={
+instagram:'<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 7a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zm5.2-9.6a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>',
+tiktok:'<svg viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 01-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 11-2-2.8V9.4a6.3 6.3 0 105.4 6.3V8.8a8.2 8.2 0 003.8 1.2V6.7z"/></svg>',
+youtube:'<svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 31 31 0 000 12a31 31 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1A31 31 0 0024 12a31 31 0 00-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>',
+facebook:'<svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 10-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0024 12z"/></svg>',
+whatsapp:'<svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8a9.8 9.8 0 01-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1112 21.8zM12 0a12 12 0 00-10.3 18L0 24l6.2-1.6A12 12 0 1012 0z"/></svg>'};
+let D,cat='الكل';
+const $=id=>document.getElementById(id);
+function embed(u){
+  if(!u)return null;
+  let m=u.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);if(m)return`<iframe src="https://www.youtube.com/embed/${m[1]}?autoplay=1" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
+  m=u.match(/instagram\.com\/(?:reel|p)\/([\w-]+)/);if(m)return`<iframe src="https://www.instagram.com/reel/${m[1]}/embed"></iframe>`;
+  m=u.match(/tiktok\.com\/.*video\/(\d+)/);if(m)return`<iframe src="https://www.tiktok.com/embed/v2/${m[1]}"></iframe>`;
+  if(/\.(mp4|webm|mov)(\?|$)/i.test(u))return`<video src="${u}" controls autoplay playsinline></video>`;
+  return null;
+}
+function thumbOf(r){
+  if(r.thumb)return r.thumb;
+  const m=(r.url||'').match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);
+  return m?`https://img.youtube.com/vi/${m[1]}/hqdefault.jpg`:D.photo;
+}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderReels(){
+  const cats=['الكل',...new Set(D.reels.map(r=>r.category).filter(Boolean))];
+  $('filters').innerHTML=cats.map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${esc(c)}';renderReels()">${esc(c)}</button>`).join('');
+  $('grid').innerHTML=D.reels.map((r,i)=>(cat=='الكل'||r.category==cat)?`<div class="reel" ${isFile(r)&&!r.thumb?'':`style="background-image:url('${esc(thumbOf(r))}')"`} onclick="openM(${i})" onmouseenter="pv(this,1)" onmouseleave="pv(this,0)">${isFile(r)?`<video class="pvv" src="${esc(r.url)}#t=0.5" muted playsinline loop preload="metadata" ${r.thumb?'style="opacity:0"':''}></video>`:''}<div class="play"></div><div class="info"><div><b>${esc(r.title)}</b><small>${esc(r.category)}</small></div><small>${esc(r.duration)}</small></div></div>`:'').join('');
+}
+function isFile(r){return /\.(mp4|webm|mov)(\?|$)/i.test(r.url||'')}
+function pv(el,on){const v=el.querySelector('video');if(!v)return;if(on){v.style.opacity=1;v.play().catch(()=>{})}else{v.pause()}}
+function openM(i){const r=D.reels[i],e=embed(r.url);if(!e){if(r.url)window.open(r.url,'_blank');return}$('mbox').innerHTML=e;$('modal').classList.add('on')}
+function closeM(){$('modal').classList.remove('on');$('mbox').innerHTML=''}
+function socials(){let h='';for(const k of['instagram','tiktok','youtube','facebook'])if(D.social[k])h+=`<a href="${esc(D.social[k])}" target="_blank" title="${k}">${ICONS[k]}</a>`;h+=`<a href="https://wa.me/${esc(D.whatsapp)}" target="_blank">${ICONS.whatsapp}</a>`;return h}
+fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
+  D=d;
+  $('nameEn').textContent=$('nameEn2').textContent=d.nameEn;
+  $('nameAr').textContent=d.nameAr;
+  $('title').textContent=$('title2').textContent=d.title;
+  $('tagline').textContent=d.tagline;
+  $('aboutTxt').textContent=d.about;$('high').textContent=d.highlights;
+  $('heroImg').style.backgroundImage=`url('${d.photo}')`;$('aboutImg').src=d.photo;
+  $('phone').textContent='📞 '+d.phone;$('phone').href='tel:'+d.phone;
+  $('soc1').innerHTML=$('soc2').innerHTML=socials();
+  renderReels();
+});
+$('cform').onsubmit=e=>{e.preventDefault();const t=`مرحباً، أنا ${$('cn').value}\n${$('ce').value}\n\n${$('cm').value}`;window.open(`https://wa.me/${D.whatsapp}?text=${encodeURIComponent(t)}`,'_blank')};
+$('yr').textContent=new Date().getFullYear();
+const secs=['home','work','about','contact'];
+addEventListener('scroll',()=>{let cur='home';secs.forEach(s=>{if($(s).getBoundingClientRect().top<200)cur=s});document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+cur))});
+</script>
+</body>
+</html>
