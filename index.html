@@ -248,13 +248,13 @@ body.menu-open .mmenu{clip-path:circle(150% at calc(100% - 50px) 45px)}
 }
 @media (max-width:420px){.grid{gap:12px}.reel .play{width:50px;height:50px;margin:-25px}.reel .info{inset-inline:12px;bottom:12px}}
 @media (prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
-  .grain{display:none}
+  html:not(.force-motion) *,html:not(.force-motion) *:before,html:not(.force-motion) *:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  html:not(.force-motion) .grain{display:none}
 }
 </style>
 <script>
 // decide early: skip intro on reduced motion / repeat visit in session
-(function(){var d=document.documentElement,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function(){var d=document.documentElement,force=/[?&]motion=on/.test(location.search),rm=matchMedia('(prefers-reduced-motion: reduce)').matches&&!force;if(force)d.classList.add('force-motion');
 try{if(rm||sessionStorage.getItem('hz_intro'))d.classList.add('no-loader')}catch(e){if(rm)d.classList.add('no-loader')}
 if(rm)d.classList.add('rm');})();
 </script>
@@ -371,7 +371,7 @@ if(rm)d.classList.add('rm');})();
 (()=>{
 const $=id=>document.getElementById(id);
 const html=document.documentElement;
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]motion=on/.test(location.search);
 const FINE=matchMedia('(pointer:fine)').matches;
 const MOBILE=matchMedia('(max-width:860px)').matches;
 const HAS_GSAP=()=>!!(window.gsap&&window.ScrollTrigger);
