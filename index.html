@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#0a0908">
 <meta property="og:title" content="Hassan Ziad | حسن زياد">
 <meta property="og:description" content="مخرج ومصور فيديو محترف — قصص سينمائية تُروى بالصورة والحركة.">
-<meta property="og:image" content="hassan.jpg">
+<meta property="og:image" content="https://ryoacademy9909-cyber.github.io/hassan-ziad/hassan.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2232%22 fill=%22%230a0908%22/%3E%3Ctext x=%2232%22 y=%2241%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2226%22 text-anchor=%22middle%22 fill=%22%23f1d7a6%22%3EHZ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -447,11 +448,13 @@ function fill(d){
   renderReels();
 }
 
+function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');el.style.cssText='position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:130;padding:14px 26px;border-radius:40px;background:rgba(21,18,16,.92);border:1px solid rgba(241,215,166,.35);color:#f3ede6;font:500 15px Alexandria,sans-serif;backdrop-filter:blur(12px);transition:opacity .4s;pointer-events:none';document.body.appendChild(el)}
+  el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,2400)}
 /* -------- modal -------- */
 let lastFocus=null;
 function openM(i){
   const r=D.reels[i],e=embed(r.url);
-  if(!e){if(r.url)window.open(r.url,'_blank','noopener');return}
+  if(!e){if(r.url)window.open(r.url,'_blank','noopener');else toast('هذا العمل سيُضاف قريباً');return}
   lastFocus=document.activeElement;
   $('mbox').innerHTML=e;$('mcap').textContent=r.title+(r.category?' — '+r.category:'');
   $('modal').classList.add('on');lenis&&lenis.stop();document.body.style.overflow='hidden';
